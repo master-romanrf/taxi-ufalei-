@@ -22,26 +22,29 @@ jobs:
           npm i @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Такси Уфалея" com.taxi.ufalei --web-dir=www
           npx cap add android
-      - name: Override Java version in Gradle
+      - name: Force compatible Gradle version
         run: |
-          # Принудительно включаем Java 21 для всех модулей проекта
-          echo "" >> android/build.gradle
-          echo "subprojects {" >> android/build.gradle
-          echo "    afterEvaluate { project ->" >> android/build.gradle
-          echo "        if (project.hasProperty('android')) {" >> android/build.gradle
-          echo "            project.android {" >> android/build.gradle
-          echo "                compileOptions {" >> android/build.gradle
-          echo "                    sourceCompatibility JavaVersion.VERSION_21" >> android/build.gradle
-          echo "                    targetCompatibility JavaVersion.VERSION_21" >> android/build.gradle
-          echo "                }" >> android/build.gradle
-          echo "            }" >> android/build.gradle
-          echo "        }" >> android/build.gradle
-          echo "    }" >> android/build.gradle
-          echo "}" >> android/build.gradle
-      - name: Sync Capacitor
-        run: npx cap sync android
-      - name: Build APK
+          cd android
+          ./gradlew wrapper --gradle-version 8.14.3
+      - name: Force Java 21 for all modules
         run: |
+          cat <<EOF >> android/build.gradle
+          subprojects {
+              afterEvaluate { project ->
+                  if (project.hasProperty('android')) {
+                      project.android {
+                          compileOptions {
+                              sourceCompatibility JavaVersion.VERSION_21
+                              targetCompatibility JavaVersion.VERSION_21
+                          }
+                      }
+                  }
+              }
+          }
+          EOF
+      - name: Sync and Build APK
+        run: |
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
