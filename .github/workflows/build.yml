@@ -22,7 +22,24 @@ jobs:
           npm i @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Такси Уфалея" com.taxi.ufalei --web-dir=www
           npx cap add android
-          npx cap sync
+      - name: Override Java version in Gradle
+        run: |
+          # Принудительно включаем Java 21 для всех модулей проекта
+          echo "" >> android/build.gradle
+          echo "subprojects {" >> android/build.gradle
+          echo "    afterEvaluate { project ->" >> android/build.gradle
+          echo "        if (project.hasProperty('android')) {" >> android/build.gradle
+          echo "            project.android {" >> android/build.gradle
+          echo "                compileOptions {" >> android/build.gradle
+          echo "                    sourceCompatibility JavaVersion.VERSION_21" >> android/build.gradle
+          echo "                    targetCompatibility JavaVersion.VERSION_21" >> android/build.gradle
+          echo "                }" >> android/build.gradle
+          echo "            }" >> android/build.gradle
+          echo "        }" >> android/build.gradle
+          echo "    }" >> android/build.gradle
+          echo "}" >> android/build.gradle
+      - name: Sync Capacitor
+        run: npx cap sync android
       - name: Build APK
         run: |
           cd android
