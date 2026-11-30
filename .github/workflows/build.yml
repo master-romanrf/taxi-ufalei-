@@ -31,11 +31,15 @@ jobs:
           npx cap init "Такси Уфалея" com.taxi.ufalei --web-dir=www
           npx cap add android
 
-      - name: Fix Gradle and AGP versions
+      - name: Update Gradle and AGP versions
         run: |
           cd android
+          # Обновляем Gradle до версии 8.14.3 (рекомендовано для Capacitor 8)
           ./gradlew wrapper --gradle-version 8.14.3
-          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.7.3"/' build.gradle
+          # Обновляем AGP до 8.13.0 (рекомендовано для Capacitor 8)
+          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.13.0"/' build.gradle
+          
+          # Явно задаем Java 21 для всех модулей
           echo "" >> build.gradle
           echo "subprojects {" >> build.gradle
           echo "    afterEvaluate { project ->" >> build.gradle
