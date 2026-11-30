@@ -1,54 +1,72 @@
+
 name: Build APK
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
+          
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
+
       - name: Prepare web directory
         run: |
           mkdir www
           cp index.html www/
-      - name: Install Capacitor
+
+      - name: Install Capacitor dependencies
         run: |
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npm install --save @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+
+      - name: Initialize Capacitor
+        run: |
           npx cap init "Такси Уфалея" com.taxi.ufalei --web-dir=www
           npx cap add android
-      - name: Force compatible Gradle version
+
+      - name: Fix Gradle and AGP versions
         run: |
+          # Обновляем Gradle wrapper до стабильной версии
           cd android
           ./gradlew wrapper --gradle-version 8.14.3
-      - name: Force Java 21 for all modules
-        run: |
-          cat <<EOF >> android/build.gradle
-          subprojects {
-              afterEvaluate { project ->
-                  if (project.hasProperty('android')) {
-                      project.android {
-                          compileOptions {
-                              sourceCompatibility JavaVersion.VERSION_21
-                              targetCompatibility JavaVersion.VERSION_21
-                          }
-                      }
-                  }
-              }
-          }
-          EOF
-      - name: Sync and Build APK
+          
+          # Указываем совместимую версию Android Gradle Plugin (AGP)
+          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.7.3"/' build.gradle
+          
+          # Явно задаем Java 21 для всех модулей
+          echo "" >> build.gradle
+          echo "subprojects {" >> build.gradle
+          echo "    afterEvaluate { project ->" >> build.gradle
+          echo "        if (project.hasProperty('android')) {" >> build.gradle
+          echo "            project.android {" >> build.gradle
+          echo "                compileOptions {" >> build.gradle
+          echo "                    sourceCompatibility JavaVersion.VERSION_21" >> build.gradle
+          echo "                    targetCompatibility JavaVersion.VERSION_21" >> build.gradle
+          echo "                }" >> build.gradle
+          echo "            }" >> build.gradle
+          echo "        }" >> build.gradle
+          echo "    }" >> build.gradle
+          echo "}" >> build.gradle
+
+      - name: Sync Capacitor and Build APK
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: taxi-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
