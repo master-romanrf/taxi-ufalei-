@@ -44,9 +44,12 @@ jobs:
       - name: Update Gradle and AGP versions
         run: |
           cd android
-          ./gradlew wrapper --gradle-version 8.14.3
-          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.13.0"/' build.gradle
+          # Обновляем Gradle до версии 9.1.0, совместимой с AGP 9
+          ./gradlew wrapper --gradle-version 9.1.0
+          # Обновляем AGP до версии 9.1.0
+          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:9.1.0"/' build.gradle
           
+          # Явно задаем Java 21 для всех модулей
           echo "" >> build.gradle
           echo "subprojects {" >> build.gradle
           echo "    afterEvaluate { project ->" >> build.gradle
