@@ -24,7 +24,6 @@ jobs:
       - name: Install Capacitor dependencies
         run: |
           npm init -y
-          # Фиксируем стабильную версию Capacitor 8, чтобы избежать проблем с бета-версиями
           npm install --save @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           npm install --save-dev @capacitor/assets
 
@@ -36,20 +35,20 @@ jobs:
       - name: Download Custom Taxi Icon
         run: |
           mkdir -p resources
-          curl -L -o resources/icon.png "https://cdn-icons-png.flaticon.com/512/51/51377.png"
+          # Скачиваем квадратную иконку такси
+          curl -L -o resources/icon.png "https://img.icons8.com/color/512/taxi.png"
 
       - name: Generate App Icons
         run: |
-          npx capacitor-assets generate --android
+          # Принудительно задаем фоновый цвет (чтобы не было прозрачности)
+          npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#12141A'
 
       - name: Update Gradle and AGP versions
         run: |
           cd android
-          # Откатываемся на стабильные версии, рекомендованные для Capacitor 8
           ./gradlew wrapper --gradle-version 8.14.3
           sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.13.0"/' build.gradle
           
-          # Явно задаем Java 21 для всех модулей
           echo "" >> build.gradle
           echo "subprojects {" >> build.gradle
           echo "    afterEvaluate { project ->" >> build.gradle
