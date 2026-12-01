@@ -24,7 +24,8 @@ jobs:
       - name: Install Capacitor dependencies
         run: |
           npm init -y
-          npm install --save @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          # Фиксируем стабильную версию Capacitor 8, чтобы избежать проблем с бета-версиями
+          npm install --save @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           npm install --save-dev @capacitor/assets
 
       - name: Initialize Capacitor
@@ -44,10 +45,9 @@ jobs:
       - name: Update Gradle and AGP versions
         run: |
           cd android
-          # Обновляем Gradle до версии 9.1.0, совместимой с AGP 9
-          ./gradlew wrapper --gradle-version 9.1.0
-          # Обновляем AGP до версии 9.1.0
-          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:9.1.0"/' build.gradle
+          # Откатываемся на стабильные версии, рекомендованные для Capacitor 8
+          ./gradlew wrapper --gradle-version 8.14.3
+          sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.13.0"/' build.gradle
           
           # Явно задаем Java 21 для всех модулей
           echo "" >> build.gradle
