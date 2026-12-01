@@ -25,21 +25,30 @@ jobs:
         run: |
           npm init -y
           npm install --save @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          npm install --save-dev @capacitor/assets
 
       - name: Initialize Capacitor
         run: |
           npx cap init "Такси Уфалея" com.taxi.ufalei --web-dir=www
           npx cap add android
 
+      - name: Download Custom Taxi Icon
+        run: |
+          mkdir -p resources
+          # Робот скачает иконку желтого такси
+          curl -L -o resources/icon.png "https://cdn-icons-png.flaticon.com/512/51/51377.png"
+
+      - name: Generate App Icons
+        run: |
+          # Генерируем все размеры иконок для Android
+          npx capacitor-assets generate --android
+
       - name: Update Gradle and AGP versions
         run: |
           cd android
-          # Обновляем Gradle до версии 8.14.3 (рекомендовано для Capacitor 8)
           ./gradlew wrapper --gradle-version 8.14.3
-          # Обновляем AGP до 8.13.0 (рекомендовано для Capacitor 8)
           sed -i 's/classpath .*android.tools.build:gradle:.*/classpath "com.android.tools.build:gradle:8.13.0"/' build.gradle
           
-          # Явно задаем Java 21 для всех модулей
           echo "" >> build.gradle
           echo "subprojects {" >> build.gradle
           echo "    afterEvaluate { project ->" >> build.gradle
